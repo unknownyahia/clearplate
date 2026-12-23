@@ -1,5 +1,7 @@
 # ClearPlate
 
+[![tests](https://github.com/unknownyahia/clearplate/actions/workflows/tests.yml/badge.svg)](https://github.com/unknownyahia/clearplate/actions/workflows/tests.yml) ![Python 3.13](https://img.shields.io/badge/python-3.13-blue) ![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey)
+
 ClearPlate is a research platform for Wake County, North Carolina's public food-inspection records. It captures the county's three open feeds (inspections, violations and the restaurant inventory), keeps every capture as an immutable snapshot, builds versioned and verifiable data releases, publishes only aggregate statistics that pass disclosure checks, and runs a point-in-time study of whether a facility's inspection history helps forecast its next routine score. A Streamlit dashboard reads the published bundle.
 
 [![The dashboard's Overview page: visits and mean score for November 2026, the share of visits below 96, the facilities on the county's list, visits per month since 2022, how 2025's visits scored with two bands withheld, the share below 96 by year since 2012, and mean scores by facility type](docs/screenshots/overview.png)](docs/screenshots/overview.png)
@@ -9,6 +11,18 @@ ClearPlate is an independent research and decision-support prototype. It does no
 The Python package and its command are named `wake-inspections`, as in the contracts.
 
 The data comes from Wake County, North Carolina's [open data portal](https://data-wake.opendata.arcgis.com/): food inspections, violations and the restaurant inventory, published under the [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) licence. The figures, screenshots and reference exports in this repository are derived from it. ClearPlate is not affiliated with or endorsed by Wake County.
+
+## Highlights
+
+- **Verified capture.** Each week ClearPlate pages the county's three ArcGIS layers and checks every pull against the county's own counts, taken before and after it. The capture of 22 December 2026 accepted 83,103 inspections, 318,300 violations and 4,193 facilities.
+- **Versioned history.** Every change to a visit becomes a new version, so the research can ask what was known on any past date.
+- **Immutable releases.** Each private release is verified by hash and installed crash-safe, with one writer at a time.
+- **A pre-registered forecast study.** The protocol is frozen before the first forecast, with registration due in February 2027. Both models then seal their forecasts before each month begins, and outcomes are labelled only after a fixed evidence cutoff, so results cannot be tuned after the fact.
+- **Aggregates only.** Every published cell covers at least 10 facilities, with complementary suppression and a ledger of everything released.
+- **A dashboard** that reads only the published bundle and names the release behind every figure.
+- **Engineering process.** 150 tests and a 914-check acceptance suite run in CI on every change, a health check follows every scheduled run, and 21 problems and 21 decisions are recorded with their root causes and the alternatives considered.
+
+Built with Python 3.13, DuckDB, Parquet, NumPy, Streamlit, uv, pytest, ruff, GitHub Actions and launchd.
 
 ## Architecture
 
@@ -33,7 +47,7 @@ On macOS with [Homebrew](https://brew.sh):
 
 ```bash
 brew install uv
-git clone https://github.com/yahia-yz2110652/clearplate.git
+git clone https://github.com/unknownyahia/clearplate.git
 cd clearplate
 uv sync
 ```
