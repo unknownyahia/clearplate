@@ -1,0 +1,20 @@
+# Historical analysis protocol (PROJECT_PLAN section 6, playbook Step 6, CONTRACTS section 18).
+# Written on 22 December 2026, after the first live capture had been explored, so every result under it is
+# exploratory. A confirmatory analysis needs a new version written before the data it tests.
+protocol_id = "historical-analysis-v1"
+status = "exploratory"
+first_year = 2013                 # first complete calendar year (the feeds start on 20 September 2012)
+last_year = 2025                  # last complete calendar year
+panel_start = 2015                # stable panel: facilities with a scored routine visit in both years
+panel_end = 2025
+threshold_below = 96
+low_threshold = 90
+quantiles = [0.10, 0.25, 0.50, 0.75, 0.90]
+routine_types = ["ROUTINE"]
+follow_up_types = ["FOLLOW_UP"]
+follow_up_window_days = 60        # a follow-up within this many days after a routine visit counts as its follow-up
+form_switch = "2021-10-01"        # the state inspection form renumbered its items (CONTRACTS section 5)
+small_group_facilities = 10       # facility types with fewer facilities pool into OTHER_TYPES in the trend model
+bootstrap_replicates = 1000
+bootstrap_seed = 20261222
+reference_exports = "../reference/prototype-2024-2025"   # the earlier prototype's frozen exports, relative to this file

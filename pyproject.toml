@@ -1,0 +1,53 @@
+[project]
+name = "wake-inspections"
+version = "0.2.0"
+description = "ClearPlate: verified capture, versioned history, point-in-time research and an aggregate-only public release for Wake County food inspections"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Yahia Zagad" }]
+dependencies = [
+    "duckdb>=1.5,<3",
+    "numpy>=2.0",
+]
+
+[project.scripts]
+wake-inspections = "wake_inspections.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+dashboard = [
+    "pandas>=2.2",
+    "streamlit>=1.50",
+]
+
+[tool.uv]
+default-groups = ["dev", "dashboard"]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wake_inspections"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["docs/architecture"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q -m 'not acceptance'"
+markers = [
+    "acceptance: runs docs/implementation/check_examples.py --accept against the CLI (minutes; run with -m acceptance)",
+    "slow: end-to-end research path on synthetic data (about a minute)",
+]

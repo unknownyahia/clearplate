@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- launchd job for the study cycle (README, Running the study). Install it with the commands in the README, which
+     replace __HOME__ with your home folder. Runs at 10:17 and 22:47 local time; a run missed during sleep happens on
+     wake. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.clearplate.cycle</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__HOME__/ClearPlate/runtime/bin/wake-inspections</string>
+    <string>cycle</string>
+    <string>--workspace</string>
+    <string>__HOME__/ClearPlate/live</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Hour</key>
+      <integer>10</integer>
+      <key>Minute</key>
+      <integer>17</integer>
+    </dict>
+    <dict>
+      <key>Hour</key>
+      <integer>22</integer>
+      <key>Minute</key>
+      <integer>47</integer>
+    </dict>
+  </array>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/ClearPlate/cycle.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/ClearPlate/cycle.log</string>
+</dict>
+</plist>

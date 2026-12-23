@@ -1,0 +1,61 @@
+{
+  "data_class": "synthetic",
+  "key_modes": {
+    "inspections": "object_id",
+    "inventory": "facility_id",
+    "violations": "object_id"
+  },
+  "policy_versions": {
+    "contract": "sources-1",
+    "history": "history-1",
+    "quality": "quality-1",
+    "transform": "transform-1"
+  },
+  "schema_version": 2,
+  "snapshot_sets": [
+    {
+      "members": [
+        {
+          "bytes": 1534,
+          "corroboration": {
+            "count_after": 30,
+            "count_before": 30,
+            "method": "declared_count"
+          },
+          "file": "inspections.csv",
+          "payload_sha256": "c54a3e5a5ea15dbac42a5ac687bd58dde9d9f4c62351a681a97e045793df6d11",
+          "received_at_utc": "2024-02-05T12:00:00Z",
+          "snapshot_id": "00000000-0000-0000-0000-000000000001",
+          "source": "inspections"
+        },
+        {
+          "bytes": 1645,
+          "corroboration": {
+            "count_after": 20,
+            "count_before": 20,
+            "method": "declared_count"
+          },
+          "file": "violations.csv",
+          "payload_sha256": "58cb54b92e472ffd15764a80730cd87127a621a7abd18d060663f8fa20055724",
+          "received_at_utc": "2024-02-05T12:00:00Z",
+          "snapshot_id": "00000000-0000-0000-0000-000000000002",
+          "source": "violations"
+        },
+        {
+          "bytes": 1486,
+          "corroboration": {
+            "count_after": 30,
+            "count_before": 30,
+            "method": "declared_count"
+          },
+          "file": "inventory.csv",
+          "payload_sha256": "165f17fc0e7d2cc40090e5e416032c7c4235ba2f7060f201a265b97df5ac7379",
+          "received_at_utc": "2024-02-05T12:00:00Z",
+          "snapshot_id": "00000000-0000-0000-0000-000000000003",
+          "source": "inventory"
+        }
+      ],
+      "pull_id": "demo-2024-02-05"
+    }
+  ]
+}

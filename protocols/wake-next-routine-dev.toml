@@ -1,0 +1,20 @@
+# Development protocol: event_order_only view over one snapshot, for retrospective model development.
+protocol_id = "wake-next-routine-dev"
+timezone = "America/New_York"
+origin_rule = "monthly_first"
+scoring_lead_minutes = 15          # seal at least this long before origin_utc
+horizon_days = 180                 # event dates origin_date .. origin_date + 179
+grace_days = 28
+threshold_below = 96
+material_gap_days = 14
+returning_lookback_months = 24
+routine_types = ["ROUTINE"]
+covered_facility_types = []        # from the Step 5 coverage ledger; empty means every type with inspection rows
+evidence_mode = "event_order_only" # development data without history
+assumed_lag_days = 14              # event_order_only only; replace with the Step 5 p90 publication delay
+feature_spec = "features-v1"
+label_version = "labels-v1"
+review_capacity_fraction = 0.05
+bootstrap_replicates = 2000
+bootstrap_seed = 20270101
+logit_clip = 1e-6

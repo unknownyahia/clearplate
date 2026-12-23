@@ -1,0 +1,735 @@
+{
+  "schema_version": 2,
+  "notes": "Inputs for check_examples.py. Field names follow docs/implementation/CONTRACTS.md. The expected section is checked against the checker's own reference calculations on every run.",
+  "demo": {
+    "pull_id": "demo-2024-02-05",
+    "received_at_utc": "2024-02-05T12:00:00Z",
+    "event_date_text": "2024/02/01 00:00:00+00",
+    "visit_type_text": "1 - INSPECTION",
+    "score_groups": [[null, 10], ["94", 10], ["98", 10]],
+    "violation_groups": [["FIXTURE-CODE", 10], [null, 10]],
+    "violation_comment": "Synthetic \"quoted\" note\nSecond line",
+    "facility_type": "Fixture category",
+    "snapshot_ids": {
+      "inspections": "00000000-0000-0000-0000-000000000001",
+      "violations": "00000000-0000-0000-0000-000000000002",
+      "inventory": "00000000-0000-0000-0000-000000000003"
+    }
+  },
+  "facility_date": {
+    "pull_id": "facility-date-2024-02-05",
+    "received_at_utc": "2024-02-05T12:00:00Z",
+    "facility_id": "000777",
+    "inspection_scores": ["95", "97"],
+    "violation_codes": ["C1", "C2"]
+  },
+  "acquisition_scenarios": {
+    "clean": {"source": null, "mutation": null},
+    "row_boundary_truncation": {"source": "inspections", "mutation": "drop_last_record"},
+    "last_field_cut": {"source": "inspections", "mutation": "cut_last_two_bytes"},
+    "unclosed_final_quote": {"source": "violations", "mutation": "cut_after_first_line_of_last_comment"},
+    "count_drift": {"source": "inspections", "mutation": "count_after_plus_one"},
+    "missing_required_header": {"source": "inventory", "mutation": "rename_hsisid_column"},
+    "duplicate_header": {"source": "inspections", "mutation": "duplicate_score_column"},
+    "row_width": {"source": "inspections", "mutation": "extra_field_in_first_record"},
+    "hash_mismatch": {"source": "inspections", "mutation": "wrong_manifest_hash"},
+    "invalid_utf8": {"source": "inventory", "mutation": "invalid_byte_in_first_name"},
+    "empty_source": {"source": "inventory", "mutation": "header_only"},
+    "structural_only": {"source": "inspections", "mutation": "no_corroboration"}
+  },
+  "history_sequence": {
+    "note": "Each capture is the demo payload plus the listed cumulative changes to inspections. Violations and inventory stay byte-identical.",
+    "captures": [
+      {"label": "t1", "received_at_utc": "2024-02-05T12:00:00Z", "changes": []},
+      {"label": "t2", "received_at_utc": "2024-02-12T12:00:00Z", "changes": []},
+      {"label": "t3", "received_at_utc": "2024-02-19T12:00:00Z", "changes": [{"objectid": 11, "set": {"SCORE": "91"}}]},
+      {"label": "t4", "received_at_utc": "2024-02-26T12:00:00Z", "changes": [{"objectid": 11, "set": {"SCORE": "91"}}, {"objectid": 12, "remove": true}]},
+      {"label": "t5", "received_at_utc": "2024-03-04T12:00:00Z", "changes": [{"objectid": 11, "set": {"SCORE": "91"}}]},
+      {"label": "t6", "received_at_utc": "2024-03-11T12:00:00Z", "changes": [{"objectid": 11, "set": {"SCORE": "91"}}, {"objectid": 13, "set": {"HSISID": "000099"}}]},
+      {"label": "t7", "received_at_utc": "2024-03-18T12:00:00Z", "changes": [{"objectid": 11, "set": {"SCORE": "91"}}, {"objectid": 13, "set": {"HSISID": "000099"}}, {"objectid": 14, "set": {"DATE_": "2024/01/31 00:00:00+00"}}]},
+      {"label": "t8", "received_at_utc": "2024-03-25T12:00:00Z", "corroboration": "none", "changes": [{"objectid": 11, "set": {"SCORE": "91"}}, {"objectid": 13, "set": {"HSISID": "000099"}}, {"objectid": 14, "set": {"DATE_": "2024/01/31 00:00:00+00"}}, {"objectid": 15, "remove": true}]}
+    ]
+  },
+  "step4_sequence": [
+    {"run": 1, "capture": "t1", "clock": "2024-02-05T12:00:00Z"},
+    {"run": 2, "capture": "t1", "clock": "2024-02-05T13:00:00Z"},
+    {"run": 3, "capture": "t2", "clock": "2024-02-12T12:00:00Z"},
+    {"run": 4, "capture": "t3", "clock": "2024-02-19T12:00:00Z", "failpoint": "after_stage"},
+    {"run": 5, "capture": "t3", "clock": "2024-02-19T12:30:00Z"},
+    {"run": 6, "capture": "t4", "clock": "2024-02-26T12:00:00Z", "failpoint": "after_install", "then": "corrupt_installed_release"},
+    {"run": 7, "capture": "t4", "clock": "2024-02-26T12:30:00Z"},
+    {"run": 8, "capture": "t5", "clock": "2024-03-04T12:00:00Z", "failpoint": "after_private_pointer"},
+    {"run": 9, "capture": "t6", "clock": "2024-03-11T12:00:00Z", "failpoint": "hold_lock:10", "background": true},
+    {"run": 10, "capture": "t6", "clock": "2024-03-11T12:01:00Z", "while_previous_holds_lock": true},
+    {"run": 11, "capture": "t7", "clock": "2024-03-18T12:00:00Z"},
+    {"run": 12, "capture": "t8", "clock": "2024-03-25T12:00:00Z"}
+  ],
+  "point_in_time": {
+    "note": "Each observation is one version; each distinct observed time is one release that became ready at that time. Scoring starts 60 minutes before each origin.",
+    "scoring_lead_minutes": 60,
+    "origins": [
+      {"origin_date": "2027-01-01", "origin_utc": "2027-01-01T05:00:00Z"},
+      {"origin_date": "2027-02-01", "origin_utc": "2027-02-01T05:00:00Z"},
+      {"origin_date": "2027-03-01", "origin_utc": "2027-03-01T05:00:00Z"}
+    ],
+    "observations": [
+      {"visit_key": "prior", "facility_id": "F-prior", "event_date": "2026-12-20", "observed_at_utc": "2026-12-24T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 97},
+      {"visit_key": "prior", "facility_id": "F-prior", "event_date": "2026-12-20", "observed_at_utc": "2027-01-10T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 93},
+      {"visit_key": "late", "facility_id": "F-late", "event_date": "2027-01-15", "observed_at_utc": "2027-02-02T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 95},
+      {"visit_key": "moved", "facility_id": "F-moved", "event_date": "2026-12-22", "observed_at_utc": "2026-12-23T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 81},
+      {"visit_key": "moved", "facility_id": "F-moved", "event_date": "2027-01-01", "observed_at_utc": "2026-12-31T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 81},
+      {"visit_key": "boundary", "facility_id": "F-boundary", "event_date": "2026-12-30", "observed_at_utc": "2027-01-01T05:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 99},
+      {"visit_key": "window", "facility_id": "F-window", "event_date": "2026-12-28", "observed_at_utc": "2027-01-01T04:30:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 88},
+      {"visit_key": "removed", "facility_id": "F-removed", "event_date": "2026-12-17", "observed_at_utc": "2026-12-20T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 86},
+      {"visit_key": "removed", "facility_id": "F-removed", "event_date": "2026-12-17", "observed_at_utc": "2026-12-30T12:00:00Z", "state": "ABSENT", "visit_type": "ROUTINE", "score": null},
+      {"visit_key": "reassigned", "facility_id": "F-reassigned", "event_date": "2026-12-15", "observed_at_utc": "2026-12-16T12:00:00Z", "state": "PRESENT", "visit_type": "ROUTINE", "score": 90},
+      {"visit_key": "reassigned", "facility_id": "F-other", "event_date": "2026-12-15", "observed_at_utc": "2027-01-20T12:00:00Z", "state": "AMBIGUOUS", "visit_type": "ROUTINE", "score": 90}
+    ]
+  },
+  "labels": {
+    "origin_date": "2027-01-01",
+    "origin_utc": "2027-01-01T05:00:00Z",
+    "protocol": {"horizon_days": 180, "grace_days": 28, "threshold_below": 96, "material_gap_days": 14, "routine_types": ["ROUTINE"]},
+    "weekly_captures": {"first_utc": "2026-12-29T12:00:00Z", "last_utc": "2027-08-10T12:00:00Z", "every_days": 7},
+    "version_columns": ["visit_key", "event_date", "observed_at_utc", "state", "visit_type", "score", "facility_id"],
+    "cases": {
+      "unknown_removal": {"versions": [
+        ["A1", "2027-03-07", "2027-03-09T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["A1", "2027-03-07", "2027-05-09T12:00:00Z", "ABSENT", "ROUTINE", null]]},
+      "verified_administrative_removal": {"versions": [
+        ["B1", "2027-03-08", "2027-03-09T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["B1", "2027-03-08", "2027-05-09T12:00:00Z", "ABSENT", "ROUTINE", null]],
+        "evidence": [{"assertion": "ADMIN_REMOVAL_VERIFIED", "visit_key": "B1", "recorded_at_utc": "2027-05-10T09:00:00Z"}]},
+      "correction_to_97": {"versions": [
+        ["C1", "2027-03-10", "2027-03-11T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["C1", "2027-03-10", "2027-05-12T12:00:00Z", "PRESENT", "ROUTINE", 97],
+        ["C1", "2027-03-10", "2027-07-28T04:00:00Z", "PRESENT", "ROUTINE", 91]]},
+      "no_visit": {"versions": []},
+      "invalid_first_event": {"versions": [
+        ["E1", "2027-03-01", "2027-03-05T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["E2", "2027-04-01", "2027-04-03T12:00:00Z", "PRESENT", "ROUTINE", 97]],
+        "evidence": [{"assertion": "VOID_EVENT_VERIFIED", "visit_key": "E1", "recorded_at_utc": "2027-05-12T12:00:00Z"}]},
+      "unscored_first_event": {"versions": [
+        ["F1", "2027-03-01", "2027-03-05T12:00:00Z", "PRESENT", "ROUTINE", null],
+        ["F2", "2027-04-01", "2027-04-03T12:00:00Z", "PRESENT", "ROUTINE", 97]]},
+      "late_arrival": {"versions": [
+        ["G1", "2027-04-01", "2027-08-01T12:00:00Z", "PRESENT", "ROUTINE", 94]]},
+      "same_day_order_unknown": {"versions": [
+        ["H1", "2027-03-01", "2027-03-05T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["H2", "2027-03-01", "2027-03-05T12:00:00Z", "PRESENT", "ROUTINE", 97]]},
+      "origin_day_visit": {"versions": [
+        ["I1", "2027-01-01", "2027-01-04T12:00:00Z", "PRESENT", "ROUTINE", 92]]},
+      "follow_up_first": {"versions": [
+        ["J0", "2027-02-01", "2027-02-02T12:00:00Z", "PRESENT", "FOLLOW_UP", 88],
+        ["J1", "2027-03-01", "2027-03-02T12:00:00Z", "PRESENT", "ROUTINE", 99]]},
+      "type_corrected_to_follow_up": {"versions": [
+        ["K1", "2027-02-01", "2027-02-03T12:00:00Z", "PRESENT", "ROUTINE", 90],
+        ["K1", "2027-02-01", "2027-02-20T12:00:00Z", "PRESENT", "FOLLOW_UP", 90],
+        ["K2", "2027-04-01", "2027-04-02T12:00:00Z", "PRESENT", "ROUTINE", 97]]},
+      "evidence_after_cutoff": {"versions": [
+        ["L1", "2027-03-07", "2027-03-09T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["L1", "2027-03-07", "2027-05-09T12:00:00Z", "ABSENT", "ROUTINE", null]],
+        "evidence": [{"assertion": "ADMIN_REMOVAL_VERIFIED", "visit_key": "L1", "recorded_at_utc": "2027-08-15T09:00:00Z"}]},
+      "confirmed_exit": {"versions": [],
+        "evidence": [{"assertion": "CONFIRMED_EXIT", "exit_date": "2027-02-15", "recorded_at_utc": "2027-03-01T09:00:00Z"}]},
+      "coverage_gap": {"versions": [
+        ["M1", "2027-04-01", "2027-04-03T12:00:00Z", "PRESENT", "ROUTINE", 95]],
+        "capture_gaps": [["2027-02-01T00:00:00Z", "2027-03-01T00:00:00Z"]]},
+      "withdrawn_score_replaced": {"versions": [
+        ["N1", "2027-03-01", "2027-03-03T12:00:00Z", "PRESENT", "ROUTINE", 92],
+        ["N1", "2027-03-01", "2027-04-15T12:00:00Z", "PRESENT", "ROUTINE", 97]],
+        "evidence": [{"assertion": "SCORE_WITHDRAWN", "visit_key": "N1", "recorded_at_utc": "2027-04-01T09:00:00Z"}]},
+      "reassigned_identity": {"versions": [
+        ["P1", "2027-03-01", "2027-03-02T12:00:00Z", "PRESENT", "ROUTINE", 95],
+        ["P1", "2027-03-01", "2027-03-20T12:00:00Z", "AMBIGUOUS", "ROUTINE", 95, "F-other"]]}
+    }
+  },
+  "evaluation": {
+    "columns": ["facility_id", "origin_date", "target_visit_key", "y", "p_candidate", "p_baseline"],
+    "cases": {
+      "repeated_visit": [
+        ["A", "2027-01-01", "A1", 0, 0.10, 0.45],
+        ["A", "2027-02-01", "A1", 0, 0.10, 0.45],
+        ["A", "2027-03-01", "A1", 0, 0.10, 0.45],
+        ["B", "2027-01-01", "B1", 1, 0.20, 0.60]
+      ],
+      "two_visits_one_facility": [
+        ["C", "2027-01-01", "C1", 0, 0.30, 0.40],
+        ["C", "2027-07-01", "C2", 1, 0.70, 0.50]
+      ]
+    }
+  },
+  "disclosure": {
+    "facility_floor": 10,
+    "deltas": {
+      "research_delta": {"cell_kind": "research", "facility_count": 10, "initial_contribution": 4, "changed_facility_index": 9, "new_contribution": 7},
+      "descriptive_delta": {"cell_kind": "descriptive", "facility_count": 10, "initial_contribution": 4, "changed_facility_index": 9, "new_contribution": 7}
+    },
+    "hierarchies": {
+      "complement": {"total_facilities": 43, "children": {"A": 12, "B": 1, "C": 30}},
+      "small_total": {"total_facilities": 8, "children": {"A": 5, "B": 3}}
+    }
+  },
+  "expected": {
+    "acquisition": {
+      "demo_content_set_digest": "d30ea2868cf76326de802e5238d7336baa08482672db484b9812c453af84be45",
+      "demo_sources": {
+        "inspections": {"bytes": 1534, "parsed_rows": 30, "payload_sha256": "c54a3e5a5ea15dbac42a5ac687bd58dde9d9f4c62351a681a97e045793df6d11"},
+        "inventory": {"bytes": 1486, "parsed_rows": 30, "payload_sha256": "165f17fc0e7d2cc40090e5e416032c7c4235ba2f7060f201a265b97df5ac7379"},
+        "violations": {"bytes": 1645, "parsed_rows": 20, "payload_sha256": "58cb54b92e472ffd15764a80730cd87127a621a7abd18d060663f8fa20055724"}
+      },
+      "scenarios": {
+        "clean": {
+          "exit_code": 0,
+          "reason_code": null,
+          "run_status": "COMPLETED",
+          "sources": {
+            "inspections": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "count_drift": {
+          "exit_code": 3,
+          "reason_code": "COMPLETENESS_SOURCE_CHANGED_DURING_PULL",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": null, "reason_code": "COMPLETENESS_SOURCE_CHANGED_DURING_PULL", "status": "REJECTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "duplicate_header": {
+          "exit_code": 3,
+          "reason_code": "CSV_HEADER_DUPLICATE",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": null, "reason_code": "CSV_HEADER_DUPLICATE", "status": "REJECTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "empty_source": {
+          "exit_code": 3,
+          "reason_code": "CSV_EMPTY",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "inventory": {"completeness_level": null, "reason_code": "CSV_EMPTY", "status": "REJECTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "hash_mismatch": {
+          "exit_code": 3,
+          "reason_code": "MANIFEST_HASH_MISMATCH",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": null, "reason_code": "MANIFEST_HASH_MISMATCH", "status": "REJECTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "invalid_utf8": {
+          "exit_code": 3,
+          "reason_code": "CSV_ENCODING",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "inventory": {"completeness_level": null, "reason_code": "CSV_ENCODING", "status": "REJECTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "last_field_cut": {
+          "exit_code": 3,
+          "reason_code": "CSV_MISSING_TERMINATOR",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": null, "reason_code": "CSV_MISSING_TERMINATOR", "status": "REJECTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "missing_required_header": {
+          "exit_code": 3,
+          "reason_code": "CSV_HEADER_MISSING_REQUIRED",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "inventory": {"completeness_level": null, "reason_code": "CSV_HEADER_MISSING_REQUIRED", "status": "REJECTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "row_boundary_truncation": {
+          "exit_code": 3,
+          "reason_code": "COMPLETENESS_COUNT_MISMATCH",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": null, "reason_code": "COMPLETENESS_COUNT_MISMATCH", "status": "REJECTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "row_width": {
+          "exit_code": 3,
+          "reason_code": "CSV_ROW_WIDTH",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": null, "reason_code": "CSV_ROW_WIDTH", "status": "REJECTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": []
+        },
+        "structural_only": {
+          "exit_code": 0,
+          "reason_code": null,
+          "run_status": "COMPLETED",
+          "sources": {
+            "inspections": {"completeness_level": "STRUCTURAL_ONLY", "reason_code": null, "status": "ACCEPTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"}
+          },
+          "warnings": ["STRUCTURAL_ONLY_INPUT"]
+        },
+        "unclosed_final_quote": {
+          "exit_code": 3,
+          "reason_code": "CSV_PARSE",
+          "run_status": "REJECTED",
+          "sources": {
+            "inspections": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "inventory": {"completeness_level": "CORROBORATED", "reason_code": null, "status": "ACCEPTED"},
+            "violations": {"completeness_level": null, "reason_code": "CSV_PARSE", "status": "REJECTED"}
+          },
+          "warnings": []
+        }
+      },
+      "unchanged_content_set_digest": "d30ea2868cf76326de802e5238d7336baa08482672db484b9812c453af84be45"
+    },
+    "disclosure": {
+      "complement": {"children": {"A": "suppressed", "B": "suppressed", "C": "released"}, "total": "released"},
+      "descriptive_delta": {"after_distinct_facilities": 10, "before_distinct_facilities": 10, "changed_contributors": 1, "release_delta_allowed": true},
+      "research_delta": {"after_distinct_facilities": 10, "before_distinct_facilities": 10, "changed_contributors": 1, "release_delta_allowed": false},
+      "small_total": {"children": {"A": "suppressed", "B": "suppressed"}, "total": "suppressed"}
+    },
+    "evaluation": {
+      "repeated_visit": {"calibration_gap": -0.125, "distinct_facilities": 2, "distinct_visits": 2, "facility_month_skill": 0.127036, "facility_months": 4, "unique_visit_skill": -0.793103},
+      "two_visits_one_facility": {"calibration_gap": 0.0, "distinct_facilities": 1, "distinct_visits": 2, "facility_month_skill": 0.560976, "facility_months": 2, "unique_visit_skill": 0.560976}
+    },
+    "history": {
+      "change_kinds": {"ABSENT": 1, "ADDED": 30, "CORRECTED": 2, "KEY_REASSIGNED": 1, "RETURNED": 1},
+      "columns": ["visit_key", "version_seq", "history_position", "snapshot_id", "change_kind", "state", "facility_id", "event_date", "visit_type", "score", "score_status"],
+      "visit_version": [
+        ["inspections:oid:1", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000001", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:2", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000002", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:3", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000003", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:4", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000004", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:5", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000005", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:6", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000006", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:7", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000007", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:8", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000008", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:9", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000009", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:10", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000010", "2024-02-01", "ROUTINE", null, "BLANK"],
+        ["inspections:oid:11", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000011", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:12", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000012", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:13", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000013", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:14", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000014", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:15", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000015", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:16", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000016", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:17", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000017", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:18", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000018", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:19", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000019", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:20", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000020", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:21", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000021", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:22", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000022", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:23", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000023", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:24", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000024", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:25", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000025", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:26", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000026", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:27", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000027", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:28", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000028", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:29", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000029", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:30", 1, 1, "00000000-0000-0000-0301-000000000001", "ADDED", "PRESENT", "000030", "2024-02-01", "ROUTINE", "98.00", "SCORED"],
+        ["inspections:oid:11", 2, 3, "00000000-0000-0000-0303-000000000001", "CORRECTED", "PRESENT", "000011", "2024-02-01", "ROUTINE", "91.00", "SCORED"],
+        ["inspections:oid:12", 2, 4, "00000000-0000-0000-0304-000000000001", "ABSENT", "ABSENT", "000012", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:12", 3, 5, "00000000-0000-0000-0305-000000000001", "RETURNED", "PRESENT", "000012", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:13", 2, 6, "00000000-0000-0000-0306-000000000001", "KEY_REASSIGNED", "AMBIGUOUS", "000099", "2024-02-01", "ROUTINE", "94.00", "SCORED"],
+        ["inspections:oid:14", 2, 7, "00000000-0000-0000-0307-000000000001", "CORRECTED", "PRESENT", "000014", "2024-01-31", "ROUTINE", "94.00", "SCORED"]
+      ]
+    },
+    "labels": {
+      "evidence_cutoff_utc": "2027-07-28T04:00:00Z",
+      "horizon_end": "2027-06-29",
+      "horizon_start": "2027-01-01",
+      "outcomes": {
+        "confirmed_exit": {"label": null, "status": "CONFIRMED_EXIT", "target_visit_key": null},
+        "correction_to_97": {"label": 0, "status": "OBSERVED", "target_visit_key": "C1"},
+        "coverage_gap": {"label": null, "status": "COVERAGE_GAP", "target_visit_key": null},
+        "evidence_after_cutoff": {"label": null, "status": "UNRESOLVED_WITHDRAWAL", "target_visit_key": "L1"},
+        "follow_up_first": {"label": 0, "status": "OBSERVED", "target_visit_key": "J1"},
+        "invalid_first_event": {"label": 0, "status": "OBSERVED", "target_visit_key": "E2"},
+        "late_arrival": {"label": null, "status": "NO_OBSERVED_VISIT", "target_visit_key": null},
+        "no_visit": {"label": null, "status": "NO_OBSERVED_VISIT", "target_visit_key": null},
+        "origin_day_visit": {"label": 1, "status": "OBSERVED", "target_visit_key": "I1"},
+        "reassigned_identity": {"label": null, "status": "UNRESOLVED_IDENTITY", "target_visit_key": "P1"},
+        "same_day_order_unknown": {"label": null, "status": "UNRESOLVED_ORDER", "target_visit_key": null},
+        "type_corrected_to_follow_up": {"label": 0, "status": "OBSERVED", "target_visit_key": "K2"},
+        "unknown_removal": {"label": null, "status": "UNRESOLVED_WITHDRAWAL", "target_visit_key": "A1"},
+        "unscored_first_event": {"label": null, "status": "UNRESOLVED_SCORE", "target_visit_key": "F1"},
+        "verified_administrative_removal": {"label": 1, "status": "OBSERVED", "target_visit_key": "B1"},
+        "withdrawn_score_replaced": {"label": 0, "status": "OBSERVED", "target_visit_key": "N1"}
+      }
+    },
+    "point_in_time": {
+      "2027-01-01": {"prior": 97, "reassigned": 90},
+      "2027-02-01": {"boundary": 99, "moved": 81, "prior": 93, "window": 88},
+      "2027-03-01": {"boundary": 99, "late": 95, "moved": 81, "prior": 93, "window": 88}
+    },
+    "public": {
+      "inspection_monthly": [
+        {
+          "denominator": "20",
+          "metric_id": "mean_score",
+          "numerator": "1920.00",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.ALL",
+          "value": "96.0000",
+          "value_status": "partial",
+          "visit_type": "ALL"
+        },
+        {
+          "denominator": "",
+          "metric_id": "recorded_visits",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.ALL",
+          "value": "30",
+          "value_status": "partial",
+          "visit_type": "ALL"
+        },
+        {
+          "denominator": "",
+          "metric_id": "scored_visits",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.ALL",
+          "value": "20",
+          "value_status": "partial",
+          "visit_type": "ALL"
+        },
+        {
+          "denominator": "",
+          "metric_id": "mean_score",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.FOLLOW_UP",
+          "value": "",
+          "value_status": "no_records",
+          "visit_type": "FOLLOW_UP"
+        },
+        {
+          "denominator": "",
+          "metric_id": "recorded_visits",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.FOLLOW_UP",
+          "value": "0",
+          "value_status": "no_records",
+          "visit_type": "FOLLOW_UP"
+        },
+        {
+          "denominator": "",
+          "metric_id": "scored_visits",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.FOLLOW_UP",
+          "value": "0",
+          "value_status": "no_records",
+          "visit_type": "FOLLOW_UP"
+        },
+        {
+          "denominator": "20",
+          "metric_id": "mean_score",
+          "numerator": "1920.00",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.ROUTINE",
+          "value": "96.0000",
+          "value_status": "partial",
+          "visit_type": "ROUTINE"
+        },
+        {
+          "denominator": "",
+          "metric_id": "recorded_visits",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.ROUTINE",
+          "value": "30",
+          "value_status": "partial",
+          "visit_type": "ROUTINE"
+        },
+        {
+          "denominator": "",
+          "metric_id": "scored_visits",
+          "numerator": "",
+          "period_end": "2024-02-29",
+          "period_start": "2024-02-01",
+          "slice_id": "county.month.ROUTINE",
+          "value": "20",
+          "value_status": "partial",
+          "visit_type": "ROUTINE"
+        }
+      ]
+    },
+    "step4": [
+      {
+        "clock": "2024-02-05T12:00:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 1,
+        "new_observations": 3,
+        "pointer_after": "R-t1",
+        "pointer_before": null,
+        "recovered": [],
+        "run": 1,
+        "status": "COMPLETED",
+        "warnings": []
+      },
+      {
+        "clock": "2024-02-05T13:00:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 1,
+        "new_observations": 0,
+        "pointer_after": "R-t1",
+        "pointer_before": "R-t1",
+        "recovered": [],
+        "run": 2,
+        "status": "NO_CHANGE",
+        "warnings": []
+      },
+      {
+        "clock": "2024-02-12T12:00:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 2,
+        "new_observations": 3,
+        "pointer_after": "R-t1",
+        "pointer_before": "R-t1",
+        "recovered": [],
+        "run": 3,
+        "status": "NO_CHANGE",
+        "warnings": []
+      },
+      {"exit_code": 70, "failpoint": "after_stage", "run": 4, "status": "STARTED"},
+      {
+        "clock": "2024-02-19T12:30:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 3,
+        "new_observations": 0,
+        "pointer_after": "R-t3",
+        "pointer_before": "R-t1",
+        "recovered": [{"action": "DISCARDED_STAGING", "run": 4}],
+        "run": 5,
+        "status": "COMPLETED",
+        "warnings": []
+      },
+      {"exit_code": 70, "failpoint": "after_install", "run": 6, "status": "STARTED"},
+      {
+        "clock": "2024-02-26T12:30:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 4,
+        "new_observations": 0,
+        "pointer_after": "R-t4",
+        "pointer_before": "R-t3",
+        "recovered": [{"action": "QUARANTINED_RELEASE", "run": 6}],
+        "run": 7,
+        "status": "COMPLETED",
+        "warnings": []
+      },
+      {"exit_code": 70, "failpoint": "after_private_pointer", "run": 8, "status": "STARTED"},
+      {
+        "clock": "2024-03-11T12:00:00Z",
+        "exit_code": 0,
+        "failpoint": "hold_lock:10",
+        "history_position_max": 6,
+        "new_observations": 3,
+        "pointer_after": "R-t6",
+        "pointer_before": "R-t5",
+        "recovered": [{"action": "COMPLETED_READINESS", "run": 8}],
+        "run": 9,
+        "status": "COMPLETED",
+        "warnings": []
+      },
+      {"exit_code": 75, "run": 10, "status": "SKIPPED_BUSY"},
+      {
+        "clock": "2024-03-18T12:00:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 7,
+        "new_observations": 3,
+        "pointer_after": "R-t7",
+        "pointer_before": "R-t6",
+        "recovered": [],
+        "run": 11,
+        "status": "COMPLETED",
+        "warnings": []
+      },
+      {
+        "clock": "2024-03-25T12:00:00Z",
+        "exit_code": 0,
+        "failpoint": null,
+        "history_position_max": 8,
+        "new_observations": 3,
+        "pointer_after": "R-t8",
+        "pointer_before": "R-t7",
+        "recovered": [],
+        "run": 12,
+        "status": "COMPLETED",
+        "warnings": ["STRUCTURAL_ONLY_INPUT"]
+      }
+    ],
+    "warehouse_metric": {
+      "demo": {
+        "coverage_month": [
+          {"distinct_facilities": "30", "event_month": "2024-02", "observed_records": "30", "snapshot_id": "00000000-0000-0000-0000-000000000001", "source": "inspections", "status": "PARTIAL"},
+          {"distinct_facilities": "20", "event_month": "2024-02", "observed_records": "20", "snapshot_id": "00000000-0000-0000-0000-000000000002", "source": "violations", "status": "PARTIAL"}
+        ],
+        "dim_facility_ids": ["000001", "000002", "000003", "000004", "000005", "000006", "000007", "000008", "000009", "000010", "000011", "000012", "000013", "000014", "000015", "000016", "000017", "000018", "000019", "000020", "000021", "000022", "000023", "000024", "000025", "000026", "000027", "000028", "000029", "000030"],
+        "facility_month_activity": [
+          {"facility_id": "000001", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000002", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000003", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000004", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000005", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000006", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000007", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000008", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000009", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000010", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000011", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000012", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000013", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000014", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000015", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000016", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000017", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000018", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000019", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000020", "month": "2024-02", "recorded_visits": "1", "violation_rows": "1"},
+          {"facility_id": "000021", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000022", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000023", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000024", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000025", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000026", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000027", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000028", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000029", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"},
+          {"facility_id": "000030", "month": "2024-02", "recorded_visits": "1", "violation_rows": "0"}
+        ],
+        "inspection_monthly": [
+          {
+            "coverage_status": "PARTIAL",
+            "distinct_facilities": "30",
+            "mean_score": "96.0000",
+            "month": "2024-02",
+            "recorded_visits": "30",
+            "score_sum": "1920.00",
+            "scored_visits": "20",
+            "unscored_visits": "10",
+            "visit_type": "ALL"
+          },
+          {
+            "coverage_status": "PARTIAL",
+            "distinct_facilities": "30",
+            "mean_score": "96.0000",
+            "month": "2024-02",
+            "recorded_visits": "30",
+            "score_sum": "1920.00",
+            "scored_visits": "20",
+            "unscored_visits": "10",
+            "visit_type": "ROUTINE"
+          }
+        ],
+        "source_reconciliation": [
+          {
+            "accepted_rows": "30",
+            "completeness_level": "CORROBORATED",
+            "duplicate_rows": "0",
+            "out_of_scope_rows": "0",
+            "parsed_rows": "30",
+            "quarantined_rows": "0",
+            "snapshot_id": "00000000-0000-0000-0000-000000000001",
+            "source": "inspections"
+          },
+          {
+            "accepted_rows": "20",
+            "completeness_level": "CORROBORATED",
+            "duplicate_rows": "0",
+            "out_of_scope_rows": "0",
+            "parsed_rows": "20",
+            "quarantined_rows": "0",
+            "snapshot_id": "00000000-0000-0000-0000-000000000002",
+            "source": "violations"
+          },
+          {
+            "accepted_rows": "30",
+            "completeness_level": "CORROBORATED",
+            "duplicate_rows": "0",
+            "out_of_scope_rows": "0",
+            "parsed_rows": "30",
+            "quarantined_rows": "0",
+            "snapshot_id": "00000000-0000-0000-0000-000000000003",
+            "source": "inventory"
+          }
+        ],
+        "violation_code_coverage": [{"known_code_rows": "10", "missing_code_rows": "10", "month": "2024-02", "violation_rows": "20"}]
+      },
+      "facility_date": {
+        "facility_month_activity": [{"facility_id": "000777", "month": "2024-02", "recorded_visits": "2", "violation_rows": "2"}],
+        "inspection_monthly": [
+          {
+            "coverage_status": "PARTIAL",
+            "distinct_facilities": "1",
+            "mean_score": "96.0000",
+            "month": "2024-02",
+            "recorded_visits": "2",
+            "score_sum": "192.00",
+            "scored_visits": "2",
+            "unscored_visits": "0",
+            "visit_type": "ALL"
+          },
+          {
+            "coverage_status": "PARTIAL",
+            "distinct_facilities": "1",
+            "mean_score": "96.0000",
+            "month": "2024-02",
+            "recorded_visits": "2",
+            "score_sum": "192.00",
+            "scored_visits": "2",
+            "unscored_visits": "0",
+            "visit_type": "ROUTINE"
+          }
+        ]
+      }
+    }
+  }
+}

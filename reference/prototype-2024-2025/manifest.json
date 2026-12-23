@@ -1,0 +1,30 @@
+{
+  "description": "Frozen 2024-2025 exports from the earlier prototype's warehouse, copied byte for byte",
+  "provenance": "Unchanged copies of two of the prototype's frozen exports; see section 2 of PROJECT_PLAN.md",
+  "source_period": "2024-01 to 2025-12",
+  "fact_row_count": 12403,
+  "tables": [
+    {
+      "file": "monthly_visits.csv",
+      "grain": "one month with inspections",
+      "rows": 24,
+      "columns": [
+        "month",
+        "inspection_visits",
+        "scored_visits",
+        "average_score"
+      ],
+      "sha256": "ee7ec4d9ad95984fd932debc8b09ff8c52e48e6c903dc249772eb51f82e4e5c0"
+    },
+    {
+      "file": "score_distribution.csv",
+      "grain": "one recorded score value",
+      "rows": 42,
+      "columns": [
+        "score",
+        "inspection_visits"
+      ],
+      "sha256": "34d303202a0351f77db572635ec6a8e09f5d1c8ab521ba285cf181b7b76c762a"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+"""The dashboard reads one verified public bundle and shows explicit states."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from wake_inspections.dashboard.data import (
+    Bundle,
+    BundleError,
+    distribution,
+    load_bundle,
+    monthly_series,
+    reliability,
+    status_message,
+    violation_items,
+)
+from wake_inspections.public import FORMS
+
+APP = Path(__file__).resolve().parents[1] / "src" / "wake_inspections" / "dashboard" / "app.py"
+
+
+def test_bundle_values_and_states(demo_workspace: Path):
+    bundle = load_bundle(demo_workspace / "public")
+    series = monthly_series(bundle, "ALL")
+    assert series == [
+        {
+            "month": "2024-02",
+            "mean_score": 96.0,
+            "mean_score_status": "partial",
+            "recorded_visits": 30.0,
+            "recorded_visits_status": "partial",
+            "scored_visits": 20.0,
+            "scored_visits_status": "partial",
+        }
+    ]
+    assert monthly_series(bundle, "FOLLOW_UP")[0]["recorded_visits_status"] == "no_records"
+    assert {row["source"] for row in reliability(bundle)} == {"inspections", "violations", "inventory"}
+    assert distribution(bundle)
+    level, _ = status_message(bundle.status)
+    assert level in ("success", "warning")
+
+
+def test_missing_or_tampered_bundles_are_refused(demo_copy: Path, tmp_path: Path):
+    with pytest.raises(BundleError):
+        load_bundle(tmp_path / "nothing")
+    pointer = json.loads((demo_copy / "public" / "current.json").read_text())
+    view = (demo_copy / "public" / pointer["manifest"]).parent / "csv" / "inspection_monthly.csv"
+    view.write_text(view.read_text().replace("96.0000", "99.0000"))
+    with pytest.raises(BundleError, match="verification"):
+        load_bundle(demo_copy / "public")
+
+
+PAGES = {
+    "overview": "Overview",
+    "violations": "Violation intelligence",
+    "geography": "Geography",
+    "research": "Predictive research",
+    "reliability": "Data reliability",
+}
+
+
+def render(public: Path, page: str):
+    testing = pytest.importorskip("streamlit.testing.v1")
+    os.environ["CLEARPLATE_PUBLIC_DIR"] = str(public)
+    try:
+        app = testing.AppTest.from_file(str(APP), default_timeout=60)
+        app.run()
+        if page != "overview":
+            app.sidebar.radio[0].set_value(page).run()
+        return app
+    finally:
+        os.environ.pop("CLEARPLATE_PUBLIC_DIR", None)
+
+
+@pytest.mark.parametrize("page", list(PAGES))
+def test_every_page_renders_without_errors(demo_workspace: Path, page: str):
+    app = render(demo_workspace / "public", page)
+    assert not app.exception, [e.value for e in app.exception]
+    assert app.query_params["page"] == [page] or app.query_params["page"] == page
+    html = " ".join(element.proto.body for element in app.get("html"))
+    assert f">{PAGES[page]}<" in html
+    assert "Synthetic demo data" in html  # the demo bundle is synthetic and says so on every page
+
+
+def test_reviewed_views_follow_the_disclosure_review(demo_workspace: Path):
+    """Catalog v2 was approved on condition that violations per visit always names who it counts."""
+    pages = {page: render(demo_workspace / "public", page) for page in ("violations", "geography")}
+    for app in pages.values():
+        assert not app.exception
+        assert "Proposed view" not in " ".join(element.proto.body for element in app.get("html"))
+    violations = " ".join(element.proto.body for element in pages["violations"].get("html"))
+    assert violations.count("Violations per visit") == violations.count("still on the county") == 2
+
+
+def test_pages_explain_a_missing_bundle(tmp_path: Path):
+    app = render(tmp_path / "nothing", "violations")
+    assert not app.exception
+    assert "No verified public release" in " ".join(element.proto.body for element in app.get("html"))
+
+
+def test_items_keep_their_form_and_section():
+    rows = [
+        {"slice_id": "item.year.form54.28", "period_start": "2021-01-01", "value": "40", "value_status": "released"},
+        {"slice_id": "item.year.form56.28", "period_start": "2021-01-01", "value": "55", "value_status": "released"},
+        {"slice_id": "item.year.form56.02", "period_start": "2021-01-01", "value": "", "value_status": "suppressed"},
+    ]
+    slices = {
+        "item.year.form54.28": "28 Pasteurized eggs used where required",
+        "item.year.form56.28": "28 Toxic substances properly identified; stored; and used",
+        "item.year.form56.02": "02 Certified Food Protection Manager",
+    }
+    bundle = Bundle(
+        Path("."),
+        {},
+        {},
+        None,
+        {"violation_items_annual": {"slices": slices}},
+        {"forms": FORMS},
+        {"violation_items_annual": rows},
+    )
+    first, second, third = violation_items(bundle, "2021")
+    assert (first["form"], first["item"], first["section"], first["rows"]) == ("form56", 28, "risk_factor", 55)
+    assert first["description"] == "Toxic substances properly identified, stored, and used"
+    assert (second["form"], second["section"]) == ("form54", "good_retail")
+    assert third["status"] == "suppressed" and third["added"] and third["section"] == "risk_factor"
+    assert violation_items(bundle, "2022") == []
+
+
+def test_a_development_result_is_not_shown_as_the_studys_answer(demo_workspace: Path, monkeypatch):
+    """The development evaluation chose the models on past data; only a prospective result answers the study
+    (docs/problems/P-021-the-dashboard-showed-a-development-result-as-the-studys-result.md)."""
+    from wake_inspections.dashboard import data
+
+    def cell(value: str, low: str = "", high: str = "") -> dict:
+        return {"value": value, "status": "released", "low": low, "high": high}
+
+    summary = {
+        "brier_skill": cell("0.024177", "0.020133", "0.028094"),
+        "brier_candidate": cell("0.143"),
+        "brier_baseline": cell("0.147"),
+        "prospective_status": cell("retrospective_development"),
+    }
+    monkeypatch.setattr(data, "studies", lambda bundle: {"wake-next-routine-dev": {"summary": summary, "origins": {}}})
+    app = render(demo_workspace / "public", "research")
+    assert not app.exception, [e.value for e in app.exception]
+    html = " ".join(element.proto.body for element in app.get("html"))
+    assert "Development result" in html and "not the study" in html and "on past data" in html
+    assert "No prospective result yet" in html and "Results available" not in html
