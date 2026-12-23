@@ -24,7 +24,7 @@ The fix for [P-009](P-009-scheduled-failures-were-silent.md) put the alarm insid
 
 ## Push through
 
-The cycle appends one line per run to `private/cycle_runs.jsonl`, with its times, the steps it planned, its exit and the problems it found ([contracts §19](../implementation/CONTRACTS.md#19-health)). The health check reports the record as the `cycle` measure, the `CYCLE_SILENT` problem and, before the first run, the `NO_CYCLE_RUNS` note. The Mac's workspace starts its record at the first cycle after this change is installed. The question it raised was answered by the cycle's log on the Mac: on 22 December the schedule had run twice, at 12:37 and 19:47 UTC, both times with nothing due, and launchd reported two runs with a last exit code of 0.
+The cycle appends one line per run to `private/cycle_runs.jsonl`, with its times, the steps it planned, its exit and the problems it found ([contracts §19](../implementation/CONTRACTS.md#19-health)). The health check reports the record as the `cycle` measure, the `CYCLE_SILENT` problem and, before the first run, the `NO_CYCLE_RUNS` note. The Mac's workspace starts its record at the first cycle after this change is installed. The question it raised was answered by the cycle's log on the Mac: on 22 December the schedule had run twice, at 12:37 and 19:47 UTC, both times with nothing due, and launchd reported two runs with a last exit code of 0. The record itself began with the scheduled run of 23 December 2026 at 07:17 UTC: one line in `private/cycle_runs.jsonl`, finished, exit 0, nothing due and no problems.
 
 ## Never again
 
