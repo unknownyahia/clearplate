@@ -4,7 +4,7 @@
 
 ClearPlate is a research platform for Wake County, North Carolina's public food-inspection records. It captures the county's three open feeds (inspections, violations and the restaurant inventory), keeps every capture as an immutable snapshot, builds versioned and verifiable data releases, publishes only aggregate statistics that pass disclosure checks, and runs a point-in-time study of whether a facility's inspection history helps forecast its next routine score. A Streamlit dashboard reads the published bundle.
 
-[![The dashboard's Overview page: visits and mean score for November 2026, the share of visits below 96, the facilities on the county's list, visits per month since 2022, how 2025's visits scored with two bands withheld, the share below 96 by year since 2012, and mean scores by facility type](docs/screenshots/overview.png)](docs/screenshots/overview.png)
+![A 20-second walkthrough of the dashboard: the Overview page with a tooltip on the monthly visits chart, then Violation intelligence, Geography, Predictive research and Data reliability, each scrolled to show its cards](docs/screenshots/walkthrough.gif)
 
 ClearPlate is an independent research and decision-support prototype. It does not rank establishments, schedule inspections or judge food safety, and nothing it publishes identifies a facility. The plan, design and contracts that the code implements are in [PROJECT_PLAN.md](PROJECT_PLAN.md), [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md), [docs/IMPLEMENTATION_PLAYBOOK.md](docs/IMPLEMENTATION_PLAYBOOK.md) and [docs/implementation/CONTRACTS.md](docs/implementation/CONTRACTS.md). The architecture is shown below and explained in [docs/architecture/](docs/architecture/). How the project handles problems, decisions and change is in [docs/PRINCIPLES.md](docs/PRINCIPLES.md).
 
@@ -169,6 +169,8 @@ uv run wake-inspections health --workspace ~/ClearPlate/live
 
 A bundle built before the second slice catalog was approved (section 12 of the contracts) labels its Violation intelligence and Geography pages "Proposed view", and a bundle built from synthetic data says so on every page. A withheld figure is shown as hatched and never as a number.
 
+[![The dashboard's Overview page: visits and mean score for November 2026, the share of visits below 96, the facilities on the county's list, visits per month since 2022, how 2025's visits scored with two bands withheld, the share below 96 by year since 2012, and mean scores by facility type](docs/screenshots/overview.png)](docs/screenshots/overview.png)
+
 <table>
   <tr>
     <td width="50%"><a href="docs/screenshots/violations.png"><img src="docs/screenshots/violations.png" alt="Violation intelligence page: 2025 violations, violations per visit, the share corrected during the visit and on risk-factor items, the most cited form items, how violations were resolved, violations per visit since 2012 and how complete each field is"></a><br>Violation intelligence</td>
@@ -180,11 +182,12 @@ A bundle built before the second slice catalog was approved (section 12 of the c
   </tr>
 </table>
 
-The screenshots show public release `21e9e445`, published on 22 December 2026, and were taken on 23 December 2026. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
+The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026, and were taken on 23 December 2026. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
 
 ```bash
 uv run --with playwright playwright install chromium
 uv run --with playwright python docs/screenshots/take_screenshots.py --workspace ~/ClearPlate/live
+uv run --with playwright python docs/screenshots/take_screenshots.py --workspace ~/ClearPlate/live --walkthrough
 ```
 
 ## Historical analysis

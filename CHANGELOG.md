@@ -4,6 +4,10 @@ The history of ClearPlate: what changed, when and why, newest first. Problems an
 
 This public repository starts on 23 December 2026 ([D-021](docs/decisions/D-021-publish-a-clean-snapshot-and-keep-the-full-history-private.md)). The entries before that point describe work whose commits are kept in a private archive.
 
+## 23 December 2026: a walkthrough at the top of the README
+
+- **README.** A 20-second walkthrough of the five dashboard pages now opens the README, recorded from public release `21e9e445`. The Overview screenshot moved down to the Dashboard section with the other four. `take_screenshots.py --walkthrough` records it again.
+
 ## 23 December 2026: a summary at the top of the README
 
 - **README.** Badges for the test workflow, the Python version and the data licence; a Highlights list of what the platform does, with the figures behind it; and the tools it is built with.
