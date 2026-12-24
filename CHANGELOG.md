@@ -4,6 +4,11 @@ The history of ClearPlate: what changed, when and why, newest first. Problems an
 
 This public repository starts on 23 December 2026 ([D-021](docs/decisions/D-021-publish-a-clean-snapshot-and-keep-the-full-history-private.md)). The entries before that point describe work whose commits are kept in a private archive.
 
+## 24 December 2026: the architecture figure in the dashboard's style
+
+- **Architecture figure.** Redrawn to look like a page of the dashboard: a dark sidebar with the county's feeds, the backup target, the study protocol and the legend; white cards on the dashboard's light page; its chips, dark cards and typefaces (Space Grotesk, Inter and JetBrains Mono). The browser now shows the dashboard's own sidebar and pages, the crash-safe release is drawn like the trail on the Data reliability page, and the prediction clock like the forecast month on the Predictive research page. Every part, flow and date is as before; a few labels are shorter.
+- **One source for the colours.** The figure reads its colours from the dashboard's `ui.py` each time it is rendered, so the two cannot drift apart. Space Grotesk and JetBrains Mono come with the figure's source, under the SIL Open Font License, and a label that uses a character their subsets lack stops the render. The Design canvas was redrawn from the same source.
+
 ## 24 December 2026: a longer walkthrough, and the monthly chart's axis
 
 - **README.** The walkthrough is now an 80-second tour of all five pages, recorded from public release `21e9e445`. A drawn pointer clicks, types and hovers in the real dashboard: a tooltip on the monthly chart, the period widened to all years and shown as a table, a tooltip on violations per visit, a town and a year picked on Geography. A caption under the window says what each step shows. It is 1080 pixels wide instead of 960, so its text can be read when the GIF is opened at full size.

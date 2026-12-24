@@ -26,9 +26,24 @@ HERE = Path(__file__).resolve().parent
 # Folder holding Inter's static OTF files (Inter-Regular.otf ...). Override with the INTER_DIR
 # environment variable, e.g. export INTER_DIR=~/Downloads/Inter/extras/otf on macOS
 FONT_DIR = Path(os.environ.get("INTER_DIR", "/usr/share/fonts/opentype/inter"))
-FONT_FILES = {400: "Inter-Regular.otf", 500: "Inter-Medium.otf",
-              600: "Inter-SemiBold.otf", 700: "Inter-Bold.otf"}
-FONT_STACK = "Inter, 'Inter Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+# The dashboard's two other typefaces, kept here as Fontsource's latin subsets (SIL OFL 1.1, see webfonts/)
+WEBFONTS = HERE / "webfonts"
+INTER, DISPLAY, MONO = "Inter", "Space Grotesk", "JetBrains Mono"
+FONT_FILES = {
+    (INTER, 400): FONT_DIR / "Inter-Regular.otf", (INTER, 500): FONT_DIR / "Inter-Medium.otf",
+    (INTER, 600): FONT_DIR / "Inter-SemiBold.otf", (INTER, 700): FONT_DIR / "Inter-Bold.otf",
+    (DISPLAY, 500): WEBFONTS / "space-grotesk-latin-500-normal.woff2",
+    (DISPLAY, 600): WEBFONTS / "space-grotesk-latin-600-normal.woff2",
+    (MONO, 400): WEBFONTS / "jetbrains-mono-latin-400-normal.woff2",
+    (MONO, 500): WEBFONTS / "jetbrains-mono-latin-500-normal.woff2",
+}
+STACKS = {
+    INTER: "Inter, 'Inter Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    DISPLAY: "'Space Grotesk', Inter, 'Segoe UI', Roboto, sans-serif",
+    MONO: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
+}
+FONT_STACK = STACKS[INTER]
+HATCH = ("#EEF1EF", "#C9D2CF")  # the dashboard's hatching for withheld and late: a light ground with darker stripes
 LUCIDE_DIR = HERE / "icons"           # Lucide icons (ISC licence), vendored
 
 # Inter vertical metrics (em units) used to place SVG baselines exactly where a
@@ -40,15 +55,20 @@ CAP_HALF = 0.3635
 class Metrics:
     def __init__(self) -> None:
         self.fonts = {}
-        for w, f in FONT_FILES.items():
-            tt = TTFont(FONT_DIR / f)
-            self.fonts[w] = (tt.getBestCmap(), tt["hmtx"], tt["head"].unitsPerEm)
+        for key, path in FONT_FILES.items():
+            tt = TTFont(path)
+            self.fonts[key] = (tt.getBestCmap(), tt["hmtx"], tt["head"].unitsPerEm)
 
-    def width(self, text: str, size: float, weight: int = 400, tracking: float = 0.0) -> float:
-        cmap, hmtx, upm = self.fonts[weight]
+    def width(self, text: str, size: float, weight: int = 400, tracking: float = 0.0, family: str = INTER) -> float:
+        cmap, hmtx, upm = self.fonts[(family, weight)]
         adv = 0
         for ch in text:
-            g = cmap.get(ord(ch)) or cmap.get(ord("?"))
+            g = cmap.get(ord(ch))
+            if g is None:
+                # the subsets cover Latin text only: a missing glyph would be drawn in another font
+                if family != INTER:
+                    raise ValueError(f"{family} has no glyph for {ch!r} in {text!r}: set this text in Inter")
+                g = cmap.get(ord("?"))
             adv += hmtx[g][0]
         return adv / upm * size + tracking * size * len(text)
 
@@ -86,6 +106,7 @@ class Style:
     upper: bool = False
     lh: float | None = None        # line height in pt (default 1.22 x size)
     italic: bool = False
+    family: str = INTER            # INTER, DISPLAY or MONO
 
     @property
     def line_h(self) -> float:
@@ -103,7 +124,7 @@ class Line:
 
     def width(self) -> float:
         s = self.style
-        return METRICS.width(self.shown, s.size, s.weight, s.tracking)
+        return METRICS.width(self.shown, s.size, s.weight, s.tracking, s.family)
 
 
 @dataclass
@@ -155,6 +176,7 @@ class El:
 class Diagram:
     def __init__(self, name: str, width: float, height: float, title: str, desc: str):
         self.name, self.W, self.H, self.title, self.desc = name, width, height, title, desc
+        self.background = "#FFFFFF"
         self.els: list[El] = []
         self.warnings: list[str] = []
 
@@ -318,6 +340,8 @@ def _text_svg(lines, top, x, anchor) -> str:
                  f'font-weight="{s.weight}"', f'fill="{s.color}"']
         if anchor != "start":
             attrs.append(f'text-anchor="{anchor}"')
+        if s.family != INTER:
+            attrs.append(f'font-family="{_esc(STACKS[s.family])}"')
         if s.tracking:
             attrs.append(f'letter-spacing="{_f(s.tracking * s.size)}"')
         if s.italic:
@@ -327,7 +351,7 @@ def _text_svg(lines, top, x, anchor) -> str:
     return "".join(out)
 
 
-def render_svg(d: Diagram, font_css: str = "", background: str = "#FFFFFF") -> str:
+def render_svg(d: Diagram, font_css: str = "", background: str | None = None) -> str:
     rank = {"band": 0, "arrow": 1, "card": 2, "dot": 3, "icon": 3, "badge": 4, "label": 5}
     W, H = d.W, d.H
     mm = 25.4 / 72
@@ -336,9 +360,12 @@ def render_svg(d: Diagram, font_css: str = "", background: str = "#FFFFFF") -> s
             f'aria-labelledby="t-{d.name} d-{d.name}">',
             f'<title id="t-{d.name}">{_esc(d.title)}</title>',
             f'<desc id="d-{d.name}">{_esc(d.desc)}</desc>']
-    if font_css:
-        head.append(f"<defs><style>{font_css}</style></defs>")
-    head.append(f'<rect id="background" width="{_f(W)}" height="{_f(H)}" fill="{background}"/>')
+    ground, stripe = HATCH
+    hatch = (f'<pattern id="hatch" patternUnits="userSpaceOnUse" width="3.6" height="3.6" '
+             f'patternTransform="rotate(45)"><rect width="3.6" height="3.6" fill="{ground}"/>'
+             f'<rect width="1.2" height="3.6" fill="{stripe}"/></pattern>')
+    head.append(f"<defs>{f'<style>{font_css}</style>' if font_css else ''}{hatch}</defs>")
+    head.append(f'<rect id="background" width="{_f(W)}" height="{_f(H)}" fill="{background or d.background}"/>')
     # paint order across groups: all bands first, then arrows, then the rest
     body = []
     layered: list[tuple[int, str, str]] = []
@@ -361,7 +388,7 @@ def _el_svg(d: Diagram, e: El) -> str:
     if e.kind == "band" or (e.kind == "card"):
         dash = f' stroke-dasharray="{" ".join(_f(v) for v in e.dash)}"' if e.dash else ""
         stroke = f' stroke="{e.stroke}" stroke-width="{_f(e.sw)}"' if e.stroke else ""
-        fill = e.fill or "none"
+        fill = "url(#hatch)" if e.fill == "hatch" else (e.fill or "none")
         inset = e.sw / 2 if e.stroke else 0
         rect = (f'<rect x="{_f(e.x + inset)}" y="{_f(e.y + inset)}" width="{_f(e.w - 2 * inset)}" '
                 f'height="{_f(e.h - 2 * inset)}" rx="{_f(e.rx)}" fill="{fill}"{stroke}{dash}/>')
@@ -437,6 +464,8 @@ def _css_text(st: Style, s: float, base: Style | None = None) -> str:
         parts.append("text-transform: uppercase")
     if keep("italic") and st.italic:
         parts.append("font-style: italic")
+    if keep("family") and not (base is None and st.family == INTER):
+        parts.append(f"font-family: {STACKS[st.family]}")
     return "; ".join(parts)
 
 
@@ -509,7 +538,11 @@ class DCWriter:
         if e.stroke:
             bw = max(1, round(e.sw * self.s))
             st.append(f"border: {bw}px {'dashed' if e.dash else 'solid'} {e.stroke}")
-        if e.fill:
+        if e.fill == "hatch":
+            ground, stripe = HATCH
+            st.append(f"background: repeating-linear-gradient(135deg, {ground} 0 {4.8 * self.s / 2:.1f}px, "
+                      f"{stripe} {4.8 * self.s / 2:.1f}px {7.2 * self.s / 2:.1f}px)")
+        elif e.fill:
             st.append(f"background: {e.fill}")
         if e.rx:
             st.append(f"border-radius: {round(e.rx * self.s)}px")
@@ -658,12 +691,12 @@ def dc_page(d: Diagram, scale: float, page_title: str) -> tuple[str, int, int]:
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
 <style>
 body{{margin:0}}
 </style>
 </helmet>
-<div style="position: relative; width: {w.W}px; height: {w.H}px; background: #FFFFFF; font-family: Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0F172A; overflow: hidden">
+<div style="position: relative; width: {w.W}px; height: {w.H}px; background: {d.background}; font-family: Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0F172A; overflow: hidden">
 {body}
 </div>
 </x-dc>

@@ -26,13 +26,13 @@ OUT = HERE.parent
 
 
 def subset_font_css(svg_text: str) -> str:
-    """@font-face rules with WOFF2 subsets of Inter, so the SVG renders true in browsers."""
+    """@font-face rules with WOFF2 subsets of each typeface, so the SVG renders true in browsers."""
     import re
     import html as _html
     chars = set(_html.unescape(re.sub(r"<[^>]+>", " ", svg_text))) | set("0123456789")
     text = "".join(sorted(chars))
     rules = []
-    for weight, path in ttf_paths().items():
+    for (family, weight), path in ttf_paths().items():
         font = TTFont(path)
         opts = subset.Options()
         opts.flavor = "woff2"
@@ -44,8 +44,8 @@ def subset_font_css(svg_text: str) -> str:
         font.flavor = "woff2"
         font.save(buf)
         b64 = base64.b64encode(buf.getvalue()).decode()
-        rules.append("@font-face{font-family:'Inter';font-style:normal;font-weight:%d;"
-                     "src:url(data:font/woff2;base64,%s) format('woff2');}" % (weight, b64))
+        rules.append("@font-face{font-family:'%s';font-style:normal;font-weight:%d;"
+                     "src:url(data:font/woff2;base64,%s) format('woff2');}" % (family, weight, b64))
     return "".join(rules)
 
 

@@ -28,7 +28,7 @@ Built with Python 3.13, DuckDB, Parquet, NumPy, Streamlit, uv, pytest, ruff, Git
 
 [![ClearPlate's architecture: the scheduler, maintainer and approver drive one worker that captures the county's three feeds, checks and versions them, installs private releases, runs the backup, health check and private study, and publishes only approved aggregate bundles, which the dashboard reads](docs/architecture/png/inspection-platform_architecture_expanded_600dpi.png)](docs/architecture/)
 
-One Python worker, started by launchd on a Mac, is the only writer. It captures the three county feeds, checks and versions every visit, installs immutable private releases, and runs the private study and the historical analysis; after each scheduled run it checks its own health. Only aggregate bundles that a person has approved reach `public/`, which the dashboard reads. Each part of the figure names the code that runs it, and a test fails when a drawn part has none. [docs/architecture/](docs/architecture/) explains the figure part by part and has PDF, SVG and slide versions.
+One Python worker, started by launchd on a Mac, is the only writer. It captures the three county feeds, checks and versions every visit, installs immutable private releases, and runs the private study and the historical analysis; after each scheduled run it checks its own health. Only aggregate bundles that a person has approved reach `public/`, which the dashboard reads. Each part of the figure names the code that runs it, and a test fails when a drawn part has none. The figure is drawn in the dashboard's own colours, type and shapes. [docs/architecture/](docs/architecture/) explains it part by part and has PDF, SVG and slide versions.
 
 ## Repository layout
 

@@ -1,10 +1,11 @@
 """
-fonts.py - TrueType copies of Inter for rendering.
+fonts.py - TrueType copies of the figure's typefaces for rendering.
 
 Chromium embeds CFF-flavoured OpenType fonts in PDFs as Type 3 fonts, which some
 print workflows reject. Converting Inter's outlines to quadratic TrueType (glyf)
-makes Chromium embed proper TrueType fonts instead. Output is cached in ./fonts.
-Inter is licensed under the SIL Open Font License 1.1.
+makes Chromium embed proper TrueType fonts instead. Space Grotesk and JetBrains Mono
+already have TrueType outlines and are only unpacked from WOFF2. Output is cached in
+./fonts. All three typefaces are licensed under the SIL Open Font License 1.1.
 """
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 
-from diagram import FONT_DIR, FONT_FILES
+from diagram import FONT_FILES
 
 HERE = Path(__file__).resolve().parent
 TTF_DIR = HERE / "fonts"
@@ -56,16 +57,22 @@ def _otf_to_ttf(src: Path, dst: Path, max_err: float = 1.0) -> None:
 
 
 def ttf_paths() -> dict:
+    """{(family, weight): path to a TrueType copy}."""
     TTF_DIR.mkdir(exist_ok=True)
     out = {}
-    for weight, fname in FONT_FILES.items():
-        dst = TTF_DIR / fname.replace(".otf", ".ttf")
+    for (family, weight), src in FONT_FILES.items():
+        dst = TTF_DIR / f"{family.replace(' ', '')}-{weight}.ttf"
         if not dst.exists():
-            _otf_to_ttf(FONT_DIR / fname, dst)
-        out[weight] = dst
+            if src.suffix == ".woff2":
+                font = TTFont(src)
+                font.flavor = None
+                font.save(dst)
+            else:
+                _otf_to_ttf(src, dst)
+        out[(family, weight)] = dst
     return out
 
 
 if __name__ == "__main__":
-    for w, p in ttf_paths().items():
-        print(w, p, p.stat().st_size)
+    for key, p in ttf_paths().items():
+        print(key, p, p.stat().st_size)
