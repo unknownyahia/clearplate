@@ -39,3 +39,4 @@ Copy the newest file, give it the next number and a short slug, fill in the tabl
 | [P-019](P-019-the-figure-drew-parts-that-were-never-built.md) | The architecture figure drew parts that were never built | Documentation | Closed |
 | [P-020](P-020-the-disk-would-fill-before-the-study-ends.md) | The Mac's disk would fill before the study ends | Operations | Open |
 | [P-021](P-021-the-dashboard-showed-a-development-result-as-the-studys-result.md) | The dashboard showed a development result as the study's result | Dashboard | Closed |
+| [P-022](P-022-widening-the-period-put-the-years-out-of-order.md) | Widening the period put the monthly chart's years out of order | Dashboard | Closed |

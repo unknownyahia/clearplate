@@ -218,7 +218,8 @@ def bar_chart(
         alt.Chart(frame)
         .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         .encode(
-            x=alt.X(f"{x}:O", axis=alt.Axis(**axis), sort=None),
+            # in value order, never data order: a chart that gets new rows keeps the old ones first (P-022)
+            x=alt.X(f"{x}:O", axis=alt.Axis(**axis), sort="ascending"),
             y=alt.Y(
                 f"{y}:Q",
                 title=y_title,
@@ -251,7 +252,7 @@ def bar_chart(
         text = (
             alt.Chart(labels)
             .mark_text(dy=-8, fontSize=11, fontWeight=600, color=ui.INK)
-            .encode(x=alt.X(f"{x}:O", sort=None), y=f"{y}:Q", text="label:N")
+            .encode(x=alt.X(f"{x}:O", sort="ascending"), y=f"{y}:Q", text="label:N")
         )
         chart = alt.layer(bars, text)
     return (

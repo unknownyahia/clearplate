@@ -150,3 +150,19 @@ def test_a_development_result_is_not_shown_as_the_studys_answer(demo_workspace: 
     html = " ".join(element.proto.body for element in app.get("html"))
     assert "Development result" in html and "not the study" in html and "on past data" in html
     assert "No prospective result yet" in html and "Results available" not in html
+
+
+def test_charts_order_their_axis_by_value(demo_workspace: Path):
+    """A chart that gets new rows keeps the ones it already had first, so an axis left in data order read 2022 to 2026
+    before 2013 once the monthly chart was widened to all years. Every bar chart, and every label on one, orders its
+    axis by value (docs/problems/P-022-widening-the-period-put-the-years-out-of-order.md)."""
+    sorts = []
+    for page in ("overview", "violations"):
+        app = render(demo_workspace / "public", page)
+        assert not app.exception, [e.value for e in app.exception]
+        for chart in app.get("vega_lite_chart"):
+            spec = json.loads(chart.proto.spec)
+            parts = spec.get("layer", [spec])
+            sorts += [(len(parts) > 1, part["encoding"]["x"].get("sort")) for part in parts]
+    assert any(labelled for labelled, _ in sorts), "no chart with value labels was drawn, so the labels go unchecked"
+    assert {sort for _, sort in sorts} == {"ascending"}, sorts

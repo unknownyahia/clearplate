@@ -125,7 +125,7 @@ Build the simplest thing that meets a need that has been shown, and write down b
 | The historical analysis | An independent rebuild of the annual counts from the raw rows (`reproduce_annual.py`) and the reference comparison | The protocol file |
 | Operations | The health measures: capture age, gaps and failures, runs that never finished, missed scoring windows, overdue labels and the disk's headroom in weekly captures, with exit codes | Thresholds in [contracts §19](implementation/CONTRACTS.md#19-health) |
 | The code | Lint, the test suite, the acceptance checker and golden comparisons | CI on every push and pull request |
-| The guards | `check_guards.py`: each recorded mistake put back must be caught (28 of 28 on 23 December 2026) | The problem log |
+| The guards | `check_guards.py`: each recorded mistake put back must be caught (30 of 30 on 24 December 2026) | The problem log |
 | The process | Each problem's found and closed dates; each open problem's due date | The logs |
 
 A claim that something improved shows a number measured the same way before and after.

@@ -189,6 +189,20 @@ MUTATIONS = [
         "tests/test_dashboard.py::test_a_development_result_is_not_shown_as_the_studys_answer",
     ),
     (
+        "P-022 a chart axis in data order",
+        "src/wake_inspections/dashboard/app.py",
+        'x=alt.X(f"{x}:O", axis=alt.Axis(**axis), sort="ascending"),',
+        'x=alt.X(f"{x}:O", axis=alt.Axis(**axis), sort=None),',
+        "tests/test_dashboard.py::test_charts_order_their_axis_by_value",
+    ),
+    (
+        "P-022 value labels in data order",
+        "src/wake_inspections/dashboard/app.py",
+        '.encode(x=alt.X(f"{x}:O", sort="ascending"), y=f"{y}:Q", text="label:N")',
+        '.encode(x=alt.X(f"{x}:O", sort=None), y=f"{y}:Q", text="label:N")',
+        "tests/test_dashboard.py::test_charts_order_their_axis_by_value",
+    ),
+    (
         "Process: a closed problem whose guard does not exist",
         "docs/problems/P-006-placeholder-ran-literally.md",
         "test_command_blocks_run_as_written`",
