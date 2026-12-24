@@ -4,6 +4,12 @@ The history of ClearPlate: what changed, when and why, newest first. Problems an
 
 This public repository starts on 23 December 2026 ([D-021](docs/decisions/D-021-publish-a-clean-snapshot-and-keep-the-full-history-private.md)). The entries before that point describe work whose commits are kept in a private archive.
 
+## 24 December 2026: a longer walkthrough, and the monthly chart's axis
+
+- **README.** The walkthrough is now an 80-second tour of all five pages, recorded from public release `21e9e445`. A drawn pointer clicks, types and hovers in the real dashboard: a tooltip on the monthly chart, the period widened to all years and shown as a table, a tooltip on violations per visit, a town and a year picked on Geography. A caption under the window says what each step shows. It is 1080 pixels wide instead of 960, so its text can be read when the GIF is opened at full size.
+- **Overview chart.** Choosing "All years" after "5 years" drew 2022 to 2026 before 2013 to 2021, because the chart kept the months it already had in front. Every bar chart now orders its axis by value ([P-022](docs/problems/P-022-widening-the-period-put-the-years-out-of-order.md)).
+- **Guards.** `check_guards.py` puts 30 recorded mistakes back, and all 30 are caught.
+
 ## 23 December 2026: a walkthrough at the top of the README
 
 - **README.** A 20-second walkthrough of the five dashboard pages now opens the README, recorded from public release `21e9e445`. The Overview screenshot moved down to the Dashboard section with the other four. `take_screenshots.py --walkthrough` records it again.

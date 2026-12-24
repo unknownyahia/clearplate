@@ -4,7 +4,7 @@
 
 ClearPlate is a research platform for Wake County, North Carolina's public food-inspection records. It captures the county's three open feeds (inspections, violations and the restaurant inventory), keeps every capture as an immutable snapshot, builds versioned and verifiable data releases, publishes only aggregate statistics that pass disclosure checks, and runs a point-in-time study of whether a facility's inspection history helps forecast its next routine score. A Streamlit dashboard reads the published bundle.
 
-![A 20-second walkthrough of the dashboard: the Overview page with a tooltip on the monthly visits chart, then Violation intelligence, Geography, Predictive research and Data reliability, each scrolled to show its cards](docs/screenshots/walkthrough.gif)
+![An 80-second walkthrough of the dashboard with a caption for each step: on the Overview, a tooltip on the monthly visits chart, the period widened to all years and the same numbers shown as a table; on Violation intelligence, a tooltip on violations per visit; on Geography, Cary picked on the town map and the year changed to 2015; then the forecasting study on Predictive research and the capture checks on Data reliability](docs/screenshots/walkthrough.gif)
 
 ClearPlate is an independent research and decision-support prototype. It does not rank establishments, schedule inspections or judge food safety, and nothing it publishes identifies a facility. The plan, design and contracts that the code implements are in [PROJECT_PLAN.md](PROJECT_PLAN.md), [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md), [docs/IMPLEMENTATION_PLAYBOOK.md](docs/IMPLEMENTATION_PLAYBOOK.md) and [docs/implementation/CONTRACTS.md](docs/implementation/CONTRACTS.md). The architecture is shown below and explained in [docs/architecture/](docs/architecture/). How the project handles problems, decisions and change is in [docs/PRINCIPLES.md](docs/PRINCIPLES.md).
 
@@ -182,7 +182,7 @@ A bundle built before the second slice catalog was approved (section 12 of the c
   </tr>
 </table>
 
-The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026, and were taken on 23 December 2026. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
+The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026. The screenshots were taken on 23 December 2026 and the walkthrough on 24 December 2026. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
 
 ```bash
 uv run --with playwright playwright install chromium
