@@ -10,6 +10,7 @@ This public repository starts on 23 December 2026 ([D-021](docs/decisions/D-021-
 - **README.** The Highlights' counts were a day behind: 150 tests and 21 problems against 152 and 22. They now say 156 tests, 24 problems and 21 decisions, and a test counts all three again on every run ([P-024](docs/problems/P-024-the-readme-counts-went-stale.md)). The line on the capture names the capture behind the public release, which found more rows than the first live capture that day. The acceptance suite still passes 914 checks.
 - **Project plan.** Section 9 lists the credit among what every dashboard page shows.
 - **Guards.** `check_guards.py` puts 34 recorded mistakes back, and all 34 are caught.
+- **Screenshots.** Taken again from public release `21e9e445`, so the five pictures show the credit in the sidebar and the footer. Nothing else on the pages changed. The walkthrough still shows the pages before the credit.
 
 ## 24 December 2026: the architecture figure in the dashboard's style
 

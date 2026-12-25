@@ -182,7 +182,7 @@ A bundle built before the second slice catalog was approved (section 12 of the c
   </tr>
 </table>
 
-The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026. The screenshots were taken on 23 December 2026 and the walkthrough on 24 December 2026, before the credit line was added to every page. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
+The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026. The screenshots were taken on 25 December 2026 and show the credit line on every page; the walkthrough was recorded on 24 December 2026, before that line was added. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
 
 ```bash
 uv run --with playwright playwright install chromium
