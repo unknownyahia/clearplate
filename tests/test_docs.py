@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import ast
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from conftest import ROOT, anchors
@@ -58,6 +60,31 @@ def test_relative_links_resolve():
             elif anchor and resolved.suffix == ".md" and anchor not in anchors(resolved):
                 broken.append(f"{path.relative_to(ROOT)}: {link} (no such heading)")
     assert broken == []
+
+
+def test_readme_counts_match_the_repository():
+    """The README's highlights quote counts that change with the work: tests, problems and decisions. Each one is
+    counted again here, so a change that adds one cannot leave the README behind
+    (docs/problems/P-024-the-readme-counts-went-stale.md)."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
+    line = next(line for line in readme if line.startswith("- **Engineering process.**"))
+    quoted = {name: int(number) for number, name in re.findall(r"(\d+) (tests|problems|decisions)\b", line)}
+    collected = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "-o", "addopts="]
+        + ["-m", "acceptance or not acceptance"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    total = re.search(r"^(\d+) tests? collected", collected.stdout, flags=re.M)
+    assert total, (collected.stdout + collected.stderr)[-4000:]
+    counted = {
+        "tests": int(total.group(1)),
+        "problems": len(list((ROOT / "docs" / "problems").glob("P-*.md"))),
+        "decisions": len(list((ROOT / "docs" / "decisions").glob("D-*.md"))),
+    }
+    assert quoted == counted
 
 
 def test_runtime_updates_rebuild_the_package():

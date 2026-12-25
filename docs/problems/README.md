@@ -40,3 +40,5 @@ Copy the newest file, give it the next number and a short slug, fill in the tabl
 | [P-020](P-020-the-disk-would-fill-before-the-study-ends.md) | The Mac's disk would fill before the study ends | Operations | Open |
 | [P-021](P-021-the-dashboard-showed-a-development-result-as-the-studys-result.md) | The dashboard showed a development result as the study's result | Dashboard | Closed |
 | [P-022](P-022-widening-the-period-put-the-years-out-of-order.md) | Widening the period put the monthly chart's years out of order | Dashboard | Closed |
+| [P-023](P-023-the-dashboard-did-not-credit-the-county.md) | The dashboard did not credit the county or its licence | Dashboard | Closed |
+| [P-024](P-024-the-readme-counts-went-stale.md) | The README's counts went stale | Documentation | Closed |

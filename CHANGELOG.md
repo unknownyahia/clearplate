@@ -4,6 +4,13 @@ The history of ClearPlate: what changed, when and why, newest first. Problems an
 
 This public repository starts on 23 December 2026 ([D-021](docs/decisions/D-021-publish-a-clean-snapshot-and-keep-the-full-history-private.md)). The entries before that point describe work whose commits are kept in a private archive.
 
+## 25 December 2026: the county's credit on every page, and the README's counts
+
+- **Dashboard.** Every page that shows the county's data now credits Wake County Open Data and links the CC BY 4.0 licence, in the sidebar and in the footer. The footer also says that the figures are aggregates computed from the data and that ClearPlate is not affiliated with or endorsed by the county. A synthetic demo bundle claims neither ([P-023](docs/problems/P-023-the-dashboard-did-not-credit-the-county.md)).
+- **README.** The Highlights' counts were a day behind: 150 tests and 21 problems against 152 and 22. They now say 156 tests, 24 problems and 21 decisions, and a test counts all three again on every run ([P-024](docs/problems/P-024-the-readme-counts-went-stale.md)). The line on the capture names the capture behind the public release, which found more rows than the first live capture that day. The acceptance suite still passes 914 checks.
+- **Project plan.** Section 9 lists the credit among what every dashboard page shows.
+- **Guards.** `check_guards.py` puts 34 recorded mistakes back, and all 34 are caught.
+
 ## 24 December 2026: the architecture figure in the dashboard's style
 
 - **Architecture figure.** Redrawn to look like a page of the dashboard: a dark sidebar with the county's feeds, the backup target, the study protocol and the legend; white cards on the dashboard's light page; its chips, dark cards and typefaces (Space Grotesk, Inter and JetBrains Mono). The browser now shows the dashboard's own sidebar and pages, the crash-safe release is drawn like the trail on the Data reliability page, and the prediction clock like the forecast month on the Predictive research page. Every part, flow and date is as before; a few labels are shorter.

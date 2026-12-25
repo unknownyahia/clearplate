@@ -23,6 +23,10 @@ AMBER_DARK = "#A84A06"
 AMBER_LIGHT = "#F2B587"
 SIDEBAR = "#0E1917"
 GREY = "#AAB5B2"
+# Wake County publishes its data under CC BY 4.0, which asks for credit, a link to the licence and a note of any
+# changes wherever the data is shown (docs/problems/P-023-the-dashboard-did-not-credit-the-county.md).
+SOURCE_URL = "https://data-wake.opendata.arcgis.com/"
+LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/"
 # Sequential ramp for a share below 96 (light to dark), with the ink that reads on each step.
 RAMP = [
     (0.08, "#FCE8D6", INK),
@@ -121,8 +125,21 @@ def sidebar_brand() -> str:
     )
 
 
-def sidebar_footer(corroborated: int, sources: int, public_id: str, received: str) -> str:
+def link(url: str, text: str, color: str) -> str:
+    return (
+        f'<a href="{escape(url)}" target="_blank" rel="noopener" style="color:{color};text-decoration:underline;'
+        f'text-underline-offset:2px">{escape(text)}</a>'
+    )
+
+
+def sidebar_footer(corroborated: int, sources: int, public_id: str, received: str, credit: bool) -> str:
     dot = "#3CC7A0" if sources and corroborated == sources else "#F0A465"
+    source = (
+        f'<span style="color:#8FA19C">Data: {link(SOURCE_URL, "Wake County Open Data", "#C8D3D0")}</span>'
+        f'<span style="color:#8FA19C">Licence: {link(LICENCE_URL, "CC BY 4.0", "#C8D3D0")}</span>'
+        if credit
+        else ""
+    )
     return (
         '<div style="border-top:1px solid #23332F;margin-top:28px;padding:18px 6px 0;display:flex;'
         'flex-direction:column;gap:10px;font-size:12px;line-height:1.5">'
@@ -131,7 +148,16 @@ def sidebar_footer(corroborated: int, sources: int, public_id: str, received: st
         f"{corroborated} of {sources} sources corroborated</span>"
         f'<span style="color:#8FA19C">Public release <span class="cp-mono" style="color:#C8D3D0">'
         f"{escape(public_id[:8])}</span></span>"
-        f'<span style="color:#8FA19C">Data received {escape(received)}</span></div>'
+        f'<span style="color:#8FA19C">Data received {escape(received)}</span>{source}</div>'
+    )
+
+
+def credit_note() -> str:
+    """The source, its licence and what was changed, for the footer of every page that shows the county's data."""
+    return (
+        f"Source: {link(SOURCE_URL, 'Wake County Open Data', TEAL_DARK)}, published under "
+        f"{link(LICENCE_URL, 'CC BY 4.0', TEAL_DARK)}. The figures are aggregates computed from it. ClearPlate is "
+        "not affiliated with or endorsed by Wake County."
     )
 
 

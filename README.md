@@ -14,13 +14,13 @@ The data comes from Wake County, North Carolina's [open data portal](https://dat
 
 ## Highlights
 
-- **Verified capture.** Each week ClearPlate pages the county's three ArcGIS layers and checks every pull against the county's own counts, taken before and after it. The capture of 22 December 2026 accepted 83,103 inspections, 318,300 violations and 4,193 facilities.
+- **Verified capture.** Each week ClearPlate pages the county's three ArcGIS layers and checks every pull against the county's own counts, taken before and after it. The capture behind the public release of 22 December 2026 accepted 83,103 inspections, 318,300 violations and 4,193 facilities.
 - **Versioned history.** Every change to a visit becomes a new version, so the research can ask what was known on any past date.
 - **Immutable releases.** Each private release is verified by hash and installed crash-safe, with one writer at a time.
 - **A pre-registered forecast study.** The protocol is frozen before the first forecast, with registration due in February 2027. Both models then seal their forecasts before each month begins, and outcomes are labelled only after a fixed evidence cutoff, so results cannot be tuned after the fact.
 - **Aggregates only.** Every published cell covers at least 10 facilities, with complementary suppression and a ledger of everything released.
 - **A dashboard** that reads only the published bundle and names the release behind every figure.
-- **Engineering process.** 150 tests and a 914-check acceptance suite run in CI on every change, a health check follows every scheduled run, and 21 problems and 21 decisions are recorded with their root causes and the alternatives considered.
+- **Engineering process.** 156 tests and a 914-check acceptance suite run in CI on every change, a health check follows every scheduled run, and 24 problems and 21 decisions are recorded with their root causes and the alternatives considered.
 
 Built with Python 3.13, DuckDB, Parquet, NumPy, Streamlit, uv, pytest, ruff, GitHub Actions and launchd.
 
@@ -167,7 +167,7 @@ uv run wake-inspections health --workspace ~/ClearPlate/live
 | Predictive research | The study question, its pre-registered rules and progress, and the development result on past data, labelled as such; the study's own result appears only after outcomes mature |
 | Data reliability | Source counts before and after each capture, the trail from snapshot to dashboard, the 2024–2025 check against the earlier prototype, and how many cells the release withholds |
 
-A bundle built before the second slice catalog was approved (section 12 of the contracts) labels its Violation intelligence and Geography pages "Proposed view", and a bundle built from synthetic data says so on every page. A withheld figure is shown as hatched and never as a number.
+A bundle built before the second slice catalog was approved (section 12 of the contracts) labels its Violation intelligence and Geography pages "Proposed view", and a bundle built from synthetic data says so on every page. A withheld figure is shown as hatched and never as a number. Every page that shows the county's data credits Wake County Open Data in the sidebar and the footer, links the CC BY 4.0 licence and says that the figures are aggregates computed from it.
 
 [![The dashboard's Overview page: visits and mean score for November 2026, the share of visits below 96, the facilities on the county's list, visits per month since 2022, how 2025's visits scored with two bands withheld, the share below 96 by year since 2012, and mean scores by facility type](docs/screenshots/overview.png)](docs/screenshots/overview.png)
 
@@ -182,7 +182,7 @@ A bundle built before the second slice catalog was approved (section 12 of the c
   </tr>
 </table>
 
-The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026. The screenshots were taken on 23 December 2026 and the walkthrough on 24 December 2026. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
+The walkthrough and the screenshots show public release `21e9e445`, published on 22 December 2026. The screenshots were taken on 23 December 2026 and the walkthrough on 24 December 2026, before the credit line was added to every page. To take them again from a workspace's current bundle (the first line downloads Chromium for Playwright once, about 150 MB):
 
 ```bash
 uv run --with playwright playwright install chromium

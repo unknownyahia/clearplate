@@ -254,7 +254,7 @@ Assess feasibility by simulating validation precision from development data with
 
 ## 9. Analytical dashboard and reporting
 
-Build a read-only dashboard over the versioned aggregate release. Use a single metric registry for SQL, exports, dashboard values, and report figures. Each definition records its identifier, formula, grain, filters, numerator, denominator, required fields, suppression and coverage policy, and source release. A reviewer should be able to select a chart point or view its accompanying table and trace it to those definitions.
+Build a read-only dashboard over the versioned aggregate release. Use a single metric registry for SQL, exports, dashboard values, and report figures. Each definition records its identifier, formula, grain, filters, numerator, denominator, required fields, suppression and coverage policy, and source release. A reviewer should be able to select a chart point or view its accompanying table and trace it to those definitions. Every page that shows the county's data credits Wake County Open Data, links the CC BY 4.0 licence and says that its figures are computed from that data ([P-023](docs/problems/P-023-the-dashboard-did-not-credit-the-county.md)).
 
 | Page | Contents and behaviour |
 | --- | --- |

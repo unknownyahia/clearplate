@@ -166,3 +166,24 @@ def test_charts_order_their_axis_by_value(demo_workspace: Path):
             sorts += [(len(parts) > 1, part["encoding"]["x"].get("sort")) for part in parts]
     assert any(labelled for labelled, _ in sorts), "no chart with value labels was drawn, so the labels go unchecked"
     assert {sort for _, sort in sorts} == {"ascending"}, sorts
+
+
+def test_real_data_credits_the_county_on_every_page(demo_workspace: Path, monkeypatch):
+    """Wake County publishes its data under CC BY 4.0, which asks for credit, a link to the licence and a note of any
+    changes wherever the data is shown. Every page with real data names Wake County Open Data and links the licence,
+    in the sidebar and under the page; synthetic demo data claims neither
+    (docs/problems/P-023-the-dashboard-did-not-credit-the-county.md)."""
+    from wake_inspections.dashboard import data, ui
+
+    demo = render(demo_workspace / "public", "overview")
+    assert not demo.exception, [e.value for e in demo.exception]
+    assert "Wake County Open Data" not in " ".join(element.proto.body for element in demo.get("html"))
+    monkeypatch.setattr(data, "data_class", lambda bundle: "observed")
+    for page in PAGES:
+        app = render(demo_workspace / "public", page)
+        assert not app.exception, [e.value for e in app.exception]
+        sidebar = " ".join(element.proto.body for element in app.sidebar.get("html"))
+        main = " ".join(element.proto.body for element in app.main.get("html"))
+        for part, html in (("sidebar", sidebar), ("page", main)):
+            assert f'href="{ui.SOURCE_URL}"' in html and f'href="{ui.LICENCE_URL}"' in html, f"{page}: {part}"
+        assert "aggregates computed from it" in main and "not affiliated with or endorsed by Wake County" in main

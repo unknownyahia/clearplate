@@ -172,14 +172,19 @@ def proposed_chip(bundle: d.Bundle, view: str) -> list[str]:
     return [ui.chip("Proposed view · awaiting disclosure review", "proposed")]
 
 
+def county_data(bundle: d.Bundle) -> bool:
+    """Synthetic demo data is not the county's, so only real data carries the county's credit (P-023)."""
+    return d.data_class(bundle) != "synthetic"
+
+
 def provenance(bundle: d.Bundle, right: str) -> None:
-    st.html(
-        ui.footer(
-            f'Every figure here comes from public release <span class="cp-mono">{escape(bundle.public_release_id)}'
-            f'</span>, built from data release <span class="cp-mono">{escape(bundle.data_release_id)}</span>.',
-            right,
-        )
+    left = (
+        f'Every figure here comes from public release <span class="cp-mono">{escape(bundle.public_release_id)}'
+        f'</span>, built from data release <span class="cp-mono">{escape(bundle.data_release_id)}</span>.'
     )
+    if county_data(bundle):
+        left += f"<br>{ui.credit_note()}"
+    st.html(ui.footer(left, right))
 
 
 def card(key: str):
@@ -1344,6 +1349,7 @@ def main() -> None:
                 len(sources),
                 bundle.public_release_id,
                 day_text(date.fromisoformat(received)) if received else "unknown",
+                credit=county_data(bundle),
             )
         )
     {

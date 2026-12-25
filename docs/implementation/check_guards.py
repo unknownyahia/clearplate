@@ -230,6 +230,34 @@ MUTATIONS = [
         "",
         "tests/test_process.py::test_every_problem_goes_through_the_loop",
     ),
+    (
+        "P-023 no credit for the county under the pages",
+        "src/wake_inspections/dashboard/app.py",
+        '        left += f"<br>{ui.credit_note()}"',
+        '        left += ""',
+        "tests/test_dashboard.py::test_real_data_credits_the_county_on_every_page",
+    ),
+    (
+        "P-023 no credit for the county in the sidebar",
+        "src/wake_inspections/dashboard/app.py",
+        "credit=county_data(bundle),",
+        "credit=False,",
+        "tests/test_dashboard.py::test_real_data_credits_the_county_on_every_page",
+    ),
+    (
+        "P-023 synthetic data credited to the county",
+        "src/wake_inspections/dashboard/app.py",
+        'return d.data_class(bundle) != "synthetic"',
+        "return True",
+        "tests/test_dashboard.py::test_real_data_credits_the_county_on_every_page",
+    ),
+    (
+        "P-024 a README count left behind",
+        "README.md",
+        "- **Engineering process.** 156 tests",
+        "- **Engineering process.** 155 tests",
+        "tests/test_docs.py::test_readme_counts_match_the_repository",
+    ),
 ]
 
 
